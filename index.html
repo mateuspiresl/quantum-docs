@@ -537,7 +537,7 @@
   <article class="page" id="how-to-edit" data-type="meta" data-title="How to edit">
     <h2>How to edit this document (for Claude sessions)</h2>
     <div class="note">
-      Use edit_version and follow this structure. The document is one HTML file that shows one page at a time. Edit only the <code>&lt;article&gt;</code> of the page being discussed.
+      The source is <code>index.html</code> in the GitHub repo <code>mateuspiresl/quantum-docs</code> (branch <code>main</code>); edit it there and push, and GitHub Pages publishes it. The document is one HTML file that shows one page at a time. Edit only the <code>&lt;article&gt;</code> of the page being discussed.
     </div>
     <ul>
       <li><strong>Pages.</strong> Each page is <code>&lt;article class="page" id="name" data-type="chapter" data-title="Title"&gt;</code>, normally one per book chapter or theme. It holds, in order: an <code>&lt;h2&gt;</code> with the title, the "In this page" list (<code>&lt;ul class="toc" data-auto="summary"&gt;</code>), the topics, the "Terms in this page" list (<code>&lt;ul class="terms-list" data-auto="terms"&gt;</code>) and the pager (<code>&lt;div class="pager" data-auto="pager"&gt;</code>). Copy an existing chapter page as the template. A new page goes above the <code>ADD NEW CHAPTER PAGES ABOVE THIS LINE</code> comment, so Reading queue stays last. Page ids are plain lowercase words with hyphens, never <code>sidebar</code>, <code>settings</code>, <code>customize</code>, <code>upgrade</code>, <code>downloads</code> or anything starting with <code>comment-</code>.</li>
@@ -547,7 +547,7 @@
       <li>A term used inside an explanation follows the same rule: link it, and place its quote below that paragraph, inside the same blockquote.</li>
       <li><strong>No duplicates.</strong> Never define a term twice, even across pages. Before adding one, search the whole file for its <code>id="q-..."</code>. If it exists, mention it with <code>&lt;a class="ref" href="#q-name"&gt;</code>. Links work across pages: they switch page, scroll to the quote and add a history entry, so the Back arrow returns to the reading position.</li>
       <li><strong>Reading position.</strong> The script saves the last page and the section (<code>h3</code> with an id) being read, and reopens there when the document is launched without a link to a specific topic. Give every topic an <code>id</code> so it can anchor the position.</li>
-      <li><strong>Offline and hosting.</strong> This copy is published on GitHub Pages (repo <code>quantum-docs</code>) and works offline through <code>sw.js</code>. After any content change, bump <code>CACHE</code> in <code>sw.js</code> so installed copies refresh.</li>
+      <li><strong>Offline and hosting.</strong> Published at <code>https://mateuspiresl.github.io/quantum-docs/</code> and works offline through <code>sw.js</code>. With every content change, bump <code>CACHE</code> in <code>sw.js</code> (rc-v1 → rc-v2 …) in the same commit, so installed copies refresh.</li>
       <li>Keep wording concise and simple but professional. Do not remove entries unless the user asks. Leave the script at the bottom alone unless the user asks to change navigation.</li>
     </ul>
   </article>
