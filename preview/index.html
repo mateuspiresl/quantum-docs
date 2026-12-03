@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quantum">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<title>[Preview] Reading Companion: In Search of Schrödinger&#39;s Cat</title>
+<style>
+  :root { --bg:#fafaf7; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdad2; --accent:#3b5bdb; --soft:#eef1fd; --flash:#fff3bf; --side:#f3f2ec; --hh:52px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161616; --fg:#ececea; --muted:#9a9a94; --line:#33332f; --accent:#8da2fb; --soft:#1f2233; --flash:#4a4320; --side:#1b1b1a; }
+  }
+  * { box-sizing:border-box; }
+  [id] { scroll-margin-top:calc(var(--hh) + 12px); }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif; }
+
+  /* ---------- sticky header ---------- */
+  header.top { position:sticky; top:0; z-index:30; height:var(--hh); display:flex; align-items:center; gap:6px; padding:0 10px; background:var(--bg); border-bottom:1px solid var(--line); }
+  .ibtn { font:inherit; font-size:1.1rem; line-height:1; width:38px; height:38px; flex:none; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:8px; cursor:pointer; }
+  .ibtn:hover:not(:disabled) { background:var(--soft); }
+  .ibtn:disabled { opacity:.35; cursor:default; }
+  .ibtn + .ibtn.gap { margin-left:8px; }
+  .page-title { margin-left:8px; font-weight:600; font-size:.98rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+
+  /* ---------- layout + sidebar ---------- */
+  .layout { display:flex; align-items:flex-start; }
+  #sidebar { width:276px; flex:none; position:sticky; top:var(--hh); height:calc(100vh - var(--hh)); height:calc(100dvh - var(--hh)); overflow-y:auto; background:var(--side); border-right:1px solid var(--line); padding:14px 10px 40px; display:none; }
+  body.nav-open #sidebar { display:block; }
+  #backdrop { display:none; }
+  main { flex:1; min-width:0; }
+  .wrap { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+
+  .side-title { font-size:.8rem; color:var(--muted); padding:0 8px 10px; line-height:1.35; }
+  .nav-label { font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:14px 8px 4px; }
+  #nav ul { list-style:none; margin:0; padding:0; }
+  #nav a { display:block; text-decoration:none; color:var(--fg); padding:6px 8px; border-radius:6px; font-size:.92rem; line-height:1.35; }
+  #nav a:hover { background:var(--soft); }
+  #nav li.active > a.nav-page { background:var(--soft); color:var(--accent); font-weight:600; }
+  #nav ul.sub { display:none; margin:2px 0 6px 10px; padding-left:8px; border-left:1px solid var(--line); }
+  #nav li.active > ul.sub { display:block; }
+  #nav ul.sub a { font-size:.82rem; color:var(--muted); padding:4px 8px; }
+  #nav ul.sub a:hover { color:var(--fg); }
+
+  @media (max-width:820px) {
+    #sidebar { position:fixed; left:0; top:var(--hh); bottom:0; height:auto; z-index:25; display:block; transform:translateX(-102%); transition:transform .2s ease; box-shadow:2px 0 14px rgba(0,0,0,.2); width:min(300px,86vw); }
+    body.nav-open #sidebar { transform:none; }
+    body.nav-open #backdrop { display:block; position:fixed; inset:var(--hh) 0 0 0; z-index:20; background:rgba(0,0,0,.35); }
+    .ibtn { width:42px; height:42px; }
+  }
+
+  /* ---------- pages ---------- */
+  .page { display:none; }
+  .page.active { display:block; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; font-size:.95rem; }
+  h2 { font-size:1.15rem; margin:36px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .page > h2:first-child { margin-top:0; font-size:1.3rem; }
+  h3 { font-size:1.02rem; margin:26px 0 6px; }
+  p { margin:8px 0; }
+  .label { margin:18px 0 4px; font-size:.85rem; color:var(--muted); }
+  ul.toc { padding-left:20px; margin:8px 0; }
+  ul.toc li { margin:4px 0; }
+  a { color:var(--accent); }
+  a.term { font-weight:600; text-decoration:underline dotted; text-underline-offset:3px; }
+  a.ref { text-decoration:underline dotted; text-underline-offset:3px; }
+  details.quote { margin:8px 0 12px; }
+  details.quote > summary { cursor:pointer; font-size:.82rem; color:var(--muted); padding:2px 0; }
+  details.quote > summary::marker { color:var(--accent); }
+  details.quote > blockquote { margin:6px 0 0; padding:8px 14px; border-left:3px solid var(--accent); background:var(--soft); border-radius:0 8px 8px 0; font-size:.95rem; }
+  details.quote > blockquote p:first-child { margin-top:0; }
+  svg.fig { display:block; width:100%; max-width:600px; margin:16px 0; color:var(--accent); font-family:inherit; }
+  svg.fig text { fill:var(--fg); font-size:18px; }
+  svg.fig text.s { font-size:16px; }
+  svg.fig text.m { fill:var(--muted); }
+  svg.fig .a { fill:none; stroke:currentColor; stroke-width:2; }
+  svg.fig .af { fill:currentColor; stroke:none; }
+  svg.fig .l { fill:none; stroke:var(--muted); stroke-width:1.5; }
+  svg.fig .box { fill:var(--soft); stroke:var(--muted); stroke-width:1.5; }
+  .flash { animation:flash 1.6s ease-out; }
+  @keyframes flash { from { background:var(--flash); } to { background:transparent; } }
+  .back { font:inherit; font-size:.8rem; padding:2px 8px; margin-top:6px; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:6px; cursor:pointer; }
+  .back:disabled { opacity:.4; cursor:default; }
+  .note { background:var(--soft); border-radius:8px; padding:10px 12px; font-size:.92rem; margin:20px 0; }
+  code { background:var(--soft); padding:1px 5px; border-radius:4px; font-size:.88em; }
+  .terms-list { columns:2; column-gap:24px; padding-left:18px; margin:8px 0; }
+  @media (max-width:520px) { .terms-list { columns:1; } }
+  .home-ch { margin:20px 0 2px; }
+  .home-ch a { text-decoration:none; }
+  .pager { display:flex; gap:10px; margin-top:44px; }
+  .pager a { flex:1; display:block; border:1px solid var(--line); border-radius:10px; padding:10px 14px; text-decoration:none; color:var(--fg); }
+  .pager a:hover { background:var(--soft); }
+  .pager .pg-next { text-align:right; }
+  .pager .pg-label { display:block; font-size:.75rem; color:var(--muted); }
+  .pager .pg-title { font-weight:600; font-size:.95rem; }
+  .pager .spacer { flex:1; }
+</style>
+<!-- Comments: Hypothesis (https://web.hypothes.is). Notes are stored on hypothes.is under the canonical URL,
+     so they show up the same on the live site and on local copies. Offline, the script just doesn't load. -->
+<link rel="canonical" href="https://mateuspiresl.github.io/quantum-docs/">
+<script>window.hypothesisConfig = function () { return { showHighlights: 'always', openSidebar: false }; };</script>
+<script src="https://hypothes.is/embed.js" async></script>
+</head>
+<body>
+<header class="top">
+  <button id="nav-toggle" class="ibtn" type="button" aria-label="Show or hide the page list" aria-controls="sidebar" aria-expanded="false" title="Pages">☰</button>
+  <button id="nav-back" class="ibtn gap" type="button" aria-label="Back" title="Back" disabled>←</button>
+  <button id="nav-fwd" class="ibtn" type="button" aria-label="Forward" title="Forward" disabled>→</button>
+  <span id="page-title" class="page-title"></span>
+</header>
+<div class="layout">
+  <aside id="sidebar" aria-label="Pages">
+    <div class="side-title">Reading Companion<br>In Search of Schrödinger's Cat</div>
+    <nav id="nav"></nav>
+  </aside>
+  <div id="backdrop"></div>
+  <main>
+  <div class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <article class="page" id="home" data-type="home" data-title="Overview">
+    <h1>Reading Companion</h1>
+    <p class="sub">In Search of Schrödinger's Cat, John Gribbin. Dotted links open a short explanation right below the paragraph. The arrows at the top return you to where you were reading.</p>
+
+    <div class="note">
+      <strong>For Claude.</strong> Before adding or changing anything in this document, read <a href="#how-to-edit">how to edit this document</a>.
+    </div>
+
+    <h2 id="summary">Summary</h2>
+    <p>Topics covered so far, grouped by page.</p>
+    <div data-auto="chapters"></div>
+    <p style="margin-top:24px">Every explained term and concept is listed A to Z in the <a href="#appendix">appendix</a>.</p>
+  </article>
+
+  <!-- ================= CHAPTER PAGES ================= -->
+
+  <!-- ===== FIELDS AND PARTICLES ===== -->
+  <article class="page" id="fields" data-type="chapter" data-title="Fields and particles">
+    <h2>Fields and particles</h2>
+    <p class="label">In this page</p>
+    <ul class="toc" data-auto="summary"></ul>
+
+    <h3 id="t-fields" data-summary="a particle is a ripple in a field, counted in whole units">Particles as field excitations</h3>
+    <p>In quantum field theory the basic ingredient is not a particle but a <a class="term" href="#q-field">field</a>. What we call a particle is a localized <a class="term" href="#q-excitation">excitation</a> of its field: an electron is an excitation of the electron field, a photon of the electromagnetic field. Excitations come in whole units, each called a <a class="term" href="#q-quantum">quantum</a>, which is why particles can be counted.</p>
+    <svg class="fig" viewBox="0 0 600 150" role="img" aria-label="A field drawn as a flat line with one small wave packet, which is the particle"><text x="0" y="80" class="s m">field at rest</text><path class="a" d="M0,100 L190,100 Q200,92 210,100 Q222,122 234,100 Q248,44 262,100 Q276,156 290,100 Q304,78 316,100 Q326,108 336,100 L600,100"/><text x="263" y="30" text-anchor="middle">one excitation = one particle</text><text x="300" y="140" text-anchor="middle" class="s m">Excitations come in whole units (quanta), so particles can be counted</text></svg>
+    <details class="quote" id="q-field">
+      <summary>Field</summary>
+      <blockquote>
+        <p>A quantity with a value at every point in space and time. Familiar examples are the temperature in a room or the electric field around a charge. Quantum theory gives every kind of particle its own field.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-excitation">
+      <summary>Excitation</summary>
+      <blockquote>
+        <p>A bounded ripple of energy in a field, like a pulse travelling along a stretched string. The field fills all of space; the excitation is the part of it we detect as a particle.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-quantum">
+      <summary>Quantum</summary>
+      <blockquote>
+        <p>The smallest unit in which something, here the energy of a field, can be exchanged. It comes in whole units only, never in fractions.</p>
+      </blockquote>
+    </details>
+
+    <h3 id="t-pairs" data-summary="two conjugate excitations of one field; creation and annihilation follow">Electron, positron and pair production</h3>
+    <p>The electron and the positron are two kinds of excitation of the same electron field: same mass, opposite charge. They are called <a class="term" href="#q-conjugate">conjugate</a> excitations, and the positron is the <a class="term" href="#q-antiparticle">antiparticle</a> of the electron. Two processes follow directly. In <a class="term" href="#q-pairprod">pair production</a> energy becomes an electron and a positron; in <a class="term" href="#q-annihilation">annihilation</a> they meet and return the energy as photons. Annihilation is a consequence of their being conjugate excitations of one field, not the reason they are different.</p>
+    <details class="quote" id="q-conjugate">
+      <summary>Conjugate excitations</summary>
+      <blockquote>
+        <p>A matched pair of excitations of one field, with equal mass and opposite charge.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-antiparticle">
+      <summary>Antiparticle</summary>
+      <blockquote>
+        <p>The partner of a particle, with the same mass and opposite charge. A few neutral particles, such as the photon, are their own antiparticle.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-pairprod">
+      <summary>Pair production</summary>
+      <blockquote>
+        <p>A high-energy photon turns into a particle and its antiparticle. For an electron and positron the photon needs at least 2mc² ≈ 1.02 MeV, where m is the electron mass and c the speed of light (mc² is the rest energy). It must also pass near a nucleus, which absorbs the leftover momentum.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-annihilation">
+      <summary>Annihilation</summary>
+      <blockquote>
+        <p>A particle and its antiparticle meet and convert entirely into energy, usually two photons. Energy and charge are conserved throughout.</p>
+      </blockquote>
+    </details>
+
+    <p class="label"><strong>Terms in this page</strong> (A to Z)</p>
+    <ul class="terms-list" data-auto="terms"></ul>
+    <div class="pager" data-auto="pager"></div>
+  </article>
+
+  <!-- ===== ATOMS AND IDENTICAL PARTICLES ===== -->
+  <article class="page" id="atoms" data-type="chapter" data-title="Atoms and identical particles">
+    <h2>Atoms and identical particles</h2>
+    <p class="label">In this page</p>
+    <ul class="toc" data-auto="summary"></ul>
+
+    <h3 id="t-orbitals" data-summary="only some wave shapes fit an atom, hence discrete energy levels">Orbitals as standing waves</h3>
+    <p>An electron bound in an atom is described by a wave. Only certain wave shapes fit around the nucleus, just as a guitar string can only vibrate in whole numbers of half-wavelengths. These allowed shapes are <a class="term" href="#q-standing">standing waves</a>, and each one is an atomic <a class="term" href="#q-orbital">orbital</a> with its own energy. That is why atoms have discrete energy levels instead of a continuous range.</p>
+    <svg class="fig" viewBox="0 0 600 275" role="img" aria-label="Standing waves on a string fixed at both ends with one, two and three half-wavelengths"><path class="a" d="M40,50 Q220,6 400,50"/><path class="a" d="M40,130 Q130,86 220,130 Q310,174 400,130"/><path class="a" d="M40,210 Q100,166 160,210 Q220,254 280,210 Q340,166 400,210"/><circle class="af" cx="40" cy="50" r="4"/><circle class="af" cx="400" cy="50" r="4"/><circle class="af" cx="40" cy="130" r="4"/><circle class="af" cx="400" cy="130" r="4"/><circle class="af" cx="40" cy="210" r="4"/><circle class="af" cx="400" cy="210" r="4"/><text x="425" y="56">n = 1</text><text x="425" y="136">n = 2</text><text x="425" y="216">n = 3</text><text x="40" y="266" class="s m">More half-waves fit: shorter wavelength, higher energy</text></svg>
+    <details class="quote" id="q-standing">
+      <summary>Standing wave</summary>
+      <blockquote>
+        <p>A wave pattern that stays in place because the wave is confined, like a string fixed at both ends or an electron held by a nucleus. Only patterns that close on themselves without cancelling are allowed.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-orbital">
+      <summary>Orbital</summary>
+      <blockquote>
+        <p>An allowed standing-wave state of an electron in an atom, described by a <a class="term" href="#q-wavefunction">wavefunction</a>. It gives the probability of finding the electron at each place, not a path.</p>
+        <details class="quote" id="q-wavefunction">
+          <summary>Wavefunction</summary>
+          <blockquote>
+            <p>The mathematical wave, written ψ, that describes a quantum system. Its squared magnitude, |ψ|², gives the probability of finding the particle at each place.</p>
+          </blockquote>
+        </details>
+      </blockquote>
+    </details>
+
+    <h3 id="t-pauli" data-summary="a sign change under swapping keeps identical fermions apart">Fermions, bosons and the Pauli principle</h3>
+    <p>All particles fall into two families. <a class="term" href="#q-fermion">Fermions</a> (electrons, protons, neutrons) and <a class="term" href="#q-boson">bosons</a> (photons) differ in how their <a class="ref" href="#q-wavefunction">wavefunction</a> behaves when two identical particles are swapped. For fermions this gives the <a class="term" href="#q-pauli">Pauli exclusion principle</a>, which stops electrons piling into the lowest orbital and so produces the shell structure behind chemistry.</p>
+    <details class="quote" id="q-fermion">
+      <summary>Fermion</summary>
+      <blockquote>
+        <p>A particle whose wavefunction changes sign when two identical copies are swapped (antisymmetric). Electrons, protons and neutrons are fermions.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-boson">
+      <summary>Boson</summary>
+      <blockquote>
+        <p>A particle whose wavefunction stays the same when two identical copies are swapped (symmetric). Photons are bosons, and any number of them can share one state.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-pauli">
+      <summary>Pauli exclusion principle</summary>
+      <blockquote>
+        <p>Two identical fermions cannot occupy the same state. The reason is the sign rule: swapping them gives ψ → −ψ. If both were in the same state, swapping changes nothing, so ψ = −ψ, which is only possible if ψ = 0. That state cannot exist.</p>
+      </blockquote>
+    </details>
+
+    <p class="label"><strong>Terms in this page</strong> (A to Z)</p>
+    <ul class="terms-list" data-auto="terms"></ul>
+    <div class="pager" data-auto="pager"></div>
+  </article>
+
+  <!-- ===== SPIN ===== -->
+  <article class="page" id="spin" data-type="chapter" data-title="Spin">
+    <h2>Spin</h2>
+    <p class="label">In this page</p>
+    <ul class="toc" data-auto="summary"></ul>
+
+    <h3 id="t-stern" data-summary="an intrinsic property with discrete values">Spin and the Stern–Gerlach experiment</h3>
+    <p>Spin was first revealed by the <a class="term" href="#q-sg">Stern–Gerlach experiment</a>. Its result shows that particles carry an intrinsic property, <a class="term" href="#q-spin">spin</a>, that takes only discrete values.</p>
+    <svg class="fig" viewBox="0 0 600 305" role="img" aria-label="Stern-Gerlach: classical atoms would smear into a band, real atoms land in two spots"><text x="0" y="18">Classical expectation: a smeared band</text><text x="20" y="75" class="s m">atoms</text><line class="a" x1="20" y1="85" x2="150" y2="85"/><rect class="box" x="150" y="45" width="100" height="26"/><text x="200" y="63" text-anchor="middle" class="s">N</text><rect class="box" x="150" y="99" width="100" height="26"/><text x="200" y="117" text-anchor="middle" class="s">S</text><line class="l" x1="250" y1="85" x2="400" y2="55"/><line class="l" x1="250" y1="85" x2="400" y2="70"/><line class="l" x1="250" y1="85" x2="400" y2="85"/><line class="l" x1="250" y1="85" x2="400" y2="100"/><line class="l" x1="250" y1="85" x2="400" y2="115"/><line class="l" x1="400" y1="35" x2="400" y2="135" style="stroke-width:3"/><rect class="af" x="396" y="55" width="8" height="60" opacity=".55"/><text x="400" y="150" text-anchor="middle" class="s m">screen</text><text x="0" y="168">Observed: two separate spots</text><text x="20" y="225" class="s m">atoms</text><line class="a" x1="20" y1="235" x2="150" y2="235"/><rect class="box" x="150" y="195" width="100" height="26"/><text x="200" y="213" text-anchor="middle" class="s">N</text><rect class="box" x="150" y="249" width="100" height="26"/><text x="200" y="267" text-anchor="middle" class="s">S</text><line class="a" x1="250" y1="235" x2="400" y2="205"/><line class="a" x1="250" y1="235" x2="400" y2="265"/><line class="l" x1="400" y1="185" x2="400" y2="285" style="stroke-width:3"/><circle class="af" cx="400" cy="205" r="7"/><circle class="af" cx="400" cy="265" r="7"/><text x="400" y="300" text-anchor="middle" class="s m">screen</text></svg>
+    <details class="quote" id="q-sg">
+      <summary>Stern–Gerlach experiment</summary>
+      <blockquote>
+        <p>Silver atoms are sent through a magnetic field that is stronger on one side of the beam than the other. Classically, atoms with randomly oriented magnets would be deflected by any amount and smear into a band. Instead they land in two separate spots, so the magnetic orientation has only two allowed values. The effect comes from the single outer electron of silver.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-spin">
+      <summary>Spin</summary>
+      <blockquote>
+        <p>An intrinsic property of a particle, carried like its charge. It behaves like <a class="term" href="#q-angmom">angular momentum</a> but takes only discrete values. The electron has spin 1/2, giving two possible states ("up" and "down" along any chosen axis). Together with the <a class="ref" href="#q-pauli">Pauli principle</a>, this is why an orbital holds at most two electrons.</p>
+        <details class="quote" id="q-angmom">
+          <summary>Angular momentum</summary>
+          <blockquote>
+            <p>The quantity that measures how much rotational motion a system has, and how hard it is to stop. It is conserved unless an outside twist acts on the system.</p>
+          </blockquote>
+        </details>
+      </blockquote>
+    </details>
+
+    <h3 id="t-notrot" data-summary="a 360° turn flips the sign; 720° restores it">Spin is not rotation</h3>
+    <p>Spin counts as angular momentum, yet the electron is not a tiny spinning ball. It has no measurable size, and a ball small enough would need a surface moving faster than light to carry the observed spin. The strangest evidence is that turning the spin by 360° does not restore the original state: the wavefunction changes sign, and only 720° brings it back. This was confirmed with <a class="term" href="#q-neutron">neutron interferometry</a>.</p>
+    <details class="quote" id="q-neutron">
+      <summary>Neutron interferometry</summary>
+      <blockquote>
+        <p>A neutron beam is split into two paths and recombined, producing an <a class="term" href="#q-interference">interference</a> pattern. In one path a magnetic field turns the neutron's spin. After a 360° turn the pattern reverses, because the wavefunction on that path has changed sign relative to the other path. After 720° the original pattern returns.</p>
+        <svg class="fig" viewBox="0 0 600 235" role="img" aria-label="Neutron interferometer: a beam splits in two, a magnet turns the spin on one path, the paths recombine at a detector"><defs><marker id="ar-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line class="a" x1="0" y1="110" x2="46" y2="110" marker-end="url(#ar-n)"/><path class="a" d="M50,110 L170,45 L290,110"/><path class="a" d="M50,110 L170,175 L290,110"/><circle class="af" cx="50" cy="110" r="4"/><circle class="af" cx="290" cy="110" r="4"/><circle class="af" cx="110" cy="77.5" r="9"/><text x="98" y="62" text-anchor="end" class="s">magnet</text><line class="a" x1="294" y1="110" x2="332" y2="110" marker-end="url(#ar-n)"/><rect class="box" x="336" y="96" width="14" height="28"/><text x="380" y="70" class="s m">Detector signal (example):</text><text x="380" y="105" class="s">0° turn: high</text><text x="380" y="135" class="s">360° turn: low</text><text x="380" y="165" class="s">720° turn: high again</text><text x="300" y="222" text-anchor="middle" class="s m">360° flips the wave's sign on one path: the pattern reverses</text></svg>
+        <details class="quote" id="q-interference">
+          <summary>Interference</summary>
+          <blockquote>
+            <p>When two waves overlap, they add where crest meets crest (stronger) and cancel where crest meets trough (weaker). The alternating strong and weak bands form the interference pattern.</p>
+          </blockquote>
+        </details>
+      </blockquote>
+    </details>
+
+    <h3 id="t-dipole" data-summary="why a charged particle with spin acts as a tiny magnet">Charge and magnetic dipole</h3>
+    <p>The electron has electric charge and also acts as a tiny bar magnet, a <a class="term" href="#q-dipole">magnetic dipole</a>. These fit together: a charged particle with angular momentum has a magnetic moment proportional to it. For the electron, μ = −g (e / 2m) S. Here μ is the magnetic moment, e the size of the charge, m the mass, S the spin angular momentum, and g ≈ 2 a number fixed by the quantum theory. The minus sign says the moment points opposite to the spin because the charge is negative. No literal circulating charge is needed; the link comes from the particle's properties.</p>
+    <details class="quote" id="q-dipole">
+      <summary>Magnetic dipole</summary>
+      <blockquote>
+        <p>An object with a north and a south pole, like a compass needle. In a magnetic field it feels a twist, and in a non-uniform field a net force. That force is what deflects the atoms in the <a class="ref" href="#q-sg">Stern–Gerlach experiment</a>.</p>
+      </blockquote>
+    </details>
+
+    <p class="label"><strong>Terms in this page</strong> (A to Z)</p>
+    <ul class="terms-list" data-auto="terms"></ul>
+    <div class="pager" data-auto="pager"></div>
+  </article>
+
+  <!-- ===== THE NUCLEUS ===== -->
+  <article class="page" id="nucleus" data-type="chapter" data-title="The nucleus">
+    <h2>The nucleus</h2>
+    <p class="label">In this page</p>
+    <ul class="toc" data-auto="summary"></ul>
+
+    <h3 id="t-binding" data-summary="a nucleus weighs less than its parts, and the difference is energy">Binding energy</h3>
+    <p>A nucleus weighs less than its separate <a class="term" href="#q-nucleon">nucleons</a> added up. The missing mass, the <a class="term" href="#q-massdefect">mass defect</a>, was released as energy when the nucleus formed, and the same amount must be supplied to pull it apart. That energy is the <a class="term" href="#q-binding">binding energy</a>: E = Δm c², where E is the energy, Δm the mass defect and c the speed of light. Divided by the number of nucleons, it measures how tightly each one is held, and it peaks near iron. A more tightly bound nucleus has lower total energy and therefore less mass. Less mass means more stable, not less.</p>
+    <details class="quote" id="q-nucleon">
+      <summary>Nucleon</summary>
+      <blockquote>
+        <p>A proton or a neutron, the particles that make up a nucleus.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-massdefect">
+      <summary>Mass defect</summary>
+      <blockquote>
+        <p>The difference between the summed masses of the separate nucleons and the mass of the nucleus. It is positive for any stable nucleus.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-binding">
+      <summary>Binding energy</summary>
+      <blockquote>
+        <p>The energy needed to split a nucleus into its separate nucleons. A larger value means a more tightly held nucleus.</p>
+      </blockquote>
+    </details>
+
+    <h3 id="t-fission" data-summary="moving toward the peak of binding energy releases energy">Fission and fusion</h3>
+    <p>Because binding energy per nucleon peaks near iron, nuclei can release energy by moving toward it. Very heavy nuclei do so by splitting, <a class="term" href="#q-fission">fission</a>; very light ones by joining, <a class="term" href="#q-fusion">fusion</a>. In both cases the products are more tightly bound per nucleon, so the lost mass appears as energy through E = Δm c². Fusion is hard to start because nuclei are positively charged and repel each other, the <a class="term" href="#q-coulomb">Coulomb barrier</a>.</p>
+    <svg class="fig" viewBox="0 0 600 250" role="img" aria-label="Binding energy per nucleon rises to a peak at iron then falls slowly; fusion moves up the left side, fission down the right"><defs><marker id="ar-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><path class="l" d="M60,10 L60,200 L580,200"/><path class="a" d="M60,200 C70,110 120,40 175,36 C300,40 440,50 560,59"/><circle class="af" cx="175" cy="36" r="5"/><text x="175" y="22" text-anchor="middle">iron (Fe-56)</text><text x="560" y="44" text-anchor="end" class="s m">uranium</text><line class="a" x1="95" y1="150" x2="150" y2="150" marker-end="url(#ar-b)"/><text x="95" y="138">fusion</text><line class="a" x1="520" y1="125" x2="440" y2="125" marker-end="url(#ar-b)"/><text x="480" y="112" text-anchor="middle">fission</text><text x="60" y="218" class="s m">light</text><text x="580" y="218" text-anchor="end" class="s m">heavy</text><text x="320" y="240" text-anchor="middle" class="s">nucleons in the nucleus →</text><text x="20" y="105" text-anchor="middle" class="s" transform="rotate(-90 20 105)">energy per nucleon</text></svg>
+    <details class="quote" id="q-fission">
+      <summary>Fission</summary>
+      <blockquote>
+        <p>A heavy nucleus, such as uranium-235, splits into two lighter ones, usually releasing a few free neutrons. Energy is released because the fragments are more tightly bound per nucleon.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-fusion">
+      <summary>Fusion</summary>
+      <blockquote>
+        <p>Light nuclei, such as hydrogen isotopes, join into a heavier one. It powers the Sun. High temperature and pressure are needed to push the nuclei close together.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-coulomb">
+      <summary>Coulomb barrier</summary>
+      <blockquote>
+        <p>The electrical repulsion between positively charged nuclei. It grows as they approach, and must be overcome to bring them close enough for the short-range nuclear force to bind them.</p>
+      </blockquote>
+    </details>
+
+    <h3 id="t-tunneling" data-summary="how nuclei cross the Coulomb barrier without enough energy">Quantum tunneling</h3>
+    <p>In the Sun, nuclei mostly lack the energy to climb over the <a class="ref" href="#q-coulomb">Coulomb barrier</a>, yet <a class="ref" href="#q-fusion">fusion</a> happens. The reason is <a class="term" href="#q-tunneling">quantum tunneling</a>.</p>
+    <svg class="fig" viewBox="0 0 600 220" role="img" aria-label="A wave meets a barrier, dies away inside it and a small wave continues on the far side"><rect class="box" x="240" y="45" width="80" height="150"/><text x="280" y="36" text-anchor="middle" class="s">barrier</text><path class="a" d="M20,120 Q42,60 64,120 Q86,180 108,120 Q130,60 152,120 Q174,180 196,120 Q218,60 240,120 C256,150 290,130 320,120 Q342,104 364,120 Q386,136 408,120 Q430,104 452,120 Q474,136 496,120 Q518,104 540,120 Q562,136 584,120"/><text x="20" y="50" class="s">wave of the particle</text><text x="280" y="213" text-anchor="middle" class="s m">fades inside</text><text x="335" y="165" class="s">small but non-zero wave</text><text x="335" y="185" class="s">beyond the barrier</text></svg>
+    <details class="quote" id="q-tunneling">
+      <summary>Quantum tunneling</summary>
+      <blockquote>
+        <p>A particle's <a class="ref" href="#q-wavefunction">wavefunction</a> does not stop abruptly at a barrier; it dies away inside it. If the barrier is thin enough, some wavefunction remains on the far side, so there is a small probability of finding the particle there even though it lacked the energy to climb over. The probability falls steeply as the barrier gets thicker or higher. The same effect lets alpha particles escape from nuclei in radioactive decay.</p>
+      </blockquote>
+    </details>
+
+    <p class="label"><strong>Terms in this page</strong> (A to Z)</p>
+    <ul class="terms-list" data-auto="terms"></ul>
+    <div class="pager" data-auto="pager"></div>
+  </article>
+
+  <!-- ===== LASERS AND MASERS ===== -->
+  <article class="page" id="lasers" data-type="chapter" data-title="Lasers and masers">
+    <h2>Lasers and masers</h2>
+    <p class="label">In this page</p>
+    <ul class="toc" data-auto="summary"></ul>
+
+    <h3 id="t-emission" data-summary="the process behind lasers and masers">Spontaneous and stimulated emission</h3>
+    <p>An excited atom can drop to a lower energy state by emitting a photon in two ways. In <a class="term" href="#q-spontaneous">spontaneous emission</a> it happens at a random moment and in a random direction. In <a class="term" href="#q-stimulated">stimulated emission</a> a passing photon of the right energy triggers it, and the new photon is an exact copy of the first. A chain of such copies is what a <a class="term" href="#q-laser">laser or maser</a> uses.</p>
+    <svg class="fig" viewBox="0 0 600 185" role="img" aria-label="Spontaneous emission gives one photon in a random direction; stimulated emission turns one passing photon into two identical ones"><defs><marker id="ar-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="0" y="18">Spontaneous: random moment, random direction</text><circle class="af" cx="100" cy="70" r="14"/><line class="a" x1="116" y1="62" x2="230" y2="30" marker-end="url(#ar-e)"/><text x="240" y="38" class="s">photon out</text><text x="0" y="112">Stimulated: a passing photon triggers an identical copy</text><line class="a" x1="30" y1="155" x2="240" y2="155" marker-end="url(#ar-e)"/><text x="135" y="146" text-anchor="middle" class="s">photon in</text><circle class="af" cx="260" cy="155" r="14"/><line class="a" x1="278" y1="148" x2="400" y2="148" marker-end="url(#ar-e)"/><line class="a" x1="278" y1="162" x2="400" y2="162" marker-end="url(#ar-e)"/><text x="410" y="160" class="s">two identical photons</text></svg>
+    <details class="quote" id="q-spontaneous">
+      <summary>Spontaneous emission</summary>
+      <blockquote>
+        <p>An excited atom emits a photon on its own, with no outside trigger. Timing, direction and phase are random.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-stimulated">
+      <summary>Stimulated emission</summary>
+      <blockquote>
+        <p>A photon passes an excited atom and prompts it to emit a second photon with the same frequency, phase and direction. One photon becomes two identical ones.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-laser">
+      <summary>Laser and maser</summary>
+      <blockquote>
+        <p>Light (or Microwave) Amplification by Stimulated Emission of Radiation. A cascade of stimulated emission produces a beam of identical photons, visible light for a laser and microwaves for a maser.</p>
+      </blockquote>
+    </details>
+
+    <h3 id="t-inversion" data-summary="why amplification needs a non-equilibrium state">Population inversion</h3>
+    <p>Stimulated emission competes with absorption: a photon is as likely to be absorbed by an atom in the lower state as to trigger one in the upper state. In <a class="term" href="#q-thermal">thermal equilibrium</a> the lower state is more populated, so absorption wins and light is weakened, not amplified. Net amplification needs a <a class="term" href="#q-inversion">population inversion</a>.</p>
+    <svg class="fig" viewBox="0 0 600 225" role="img" aria-label="Atoms on two energy levels: in equilibrium most are in the lower level, in an inversion most are in the upper level"><text x="10" y="22">Thermal equilibrium</text><line class="l" x1="10" y1="70" x2="260" y2="70"/><line class="l" x1="10" y1="150" x2="260" y2="150"/><circle class="af" cx="30" cy="62" r="6"/><circle class="af" cx="56" cy="62" r="6"/><circle class="af" cx="30" cy="142" r="6"/><circle class="af" cx="56" cy="142" r="6"/><circle class="af" cx="82" cy="142" r="6"/><circle class="af" cx="108" cy="142" r="6"/><circle class="af" cx="134" cy="142" r="6"/><circle class="af" cx="160" cy="142" r="6"/><circle class="af" cx="186" cy="142" r="6"/><circle class="af" cx="212" cy="142" r="6"/><text x="10" y="92" class="s m">higher energy</text><text x="10" y="172" class="s m">lower energy</text><text x="10" y="205" class="s">absorption wins: light weakens</text><text x="330" y="22">Population inversion</text><line class="l" x1="330" y1="70" x2="580" y2="70"/><line class="l" x1="330" y1="150" x2="580" y2="150"/><circle class="af" cx="350" cy="62" r="6"/><circle class="af" cx="376" cy="62" r="6"/><circle class="af" cx="402" cy="62" r="6"/><circle class="af" cx="428" cy="62" r="6"/><circle class="af" cx="454" cy="62" r="6"/><circle class="af" cx="480" cy="62" r="6"/><circle class="af" cx="506" cy="62" r="6"/><circle class="af" cx="532" cy="62" r="6"/><circle class="af" cx="350" cy="142" r="6"/><circle class="af" cx="376" cy="142" r="6"/><text x="330" y="92" class="s m">higher energy</text><text x="330" y="172" class="s m">lower energy</text><text x="330" y="205" class="s">stimulated emission wins</text></svg>
+    <svg class="fig" viewBox="0 0 600 235" role="img" aria-label="Three-level scheme: pumping to level 3, fast decay to level 2, laser transition from level 2 to level 1"><defs><marker id="ar-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line class="l" x1="200" y1="40" x2="400" y2="40"/><line class="l" x1="200" y1="110" x2="400" y2="110"/><line class="l" x1="200" y1="190" x2="400" y2="190"/><text x="410" y="46">level 3</text><text x="410" y="116">level 2</text><text x="410" y="196">level 1</text><line class="a" x1="230" y1="186" x2="230" y2="44" marker-end="url(#ar-p)"/><text x="222" y="150" text-anchor="end" class="s">pump</text><line class="a" x1="300" y1="44" x2="300" y2="106" stroke-dasharray="5 4" marker-end="url(#ar-p)"/><text x="310" y="80" class="s m">fast, no light</text><line class="a" x1="360" y1="114" x2="360" y2="186" style="stroke-width:3" marker-end="url(#ar-p)"/><text x="372" y="155" class="s">laser light</text><text x="300" y="222" text-anchor="middle" class="s m">Level 2 lasts long, so atoms pile up there: more above than below</text></svg>
+    <details class="quote" id="q-thermal">
+      <summary>Thermal equilibrium</summary>
+      <blockquote>
+        <p>The state in which energy has spread out evenly. The number of atoms in each energy level then falls as the level's energy rises, so lower levels always hold more atoms.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-inversion">
+      <summary>Population inversion</summary>
+      <blockquote>
+        <p>More atoms in a higher energy level than in a lower one. It never occurs in thermal equilibrium, so energy must be pumped in from outside. In practice at least three levels are needed, because in a two-level system pumping can at best equalize the two populations.</p>
+      </blockquote>
+    </details>
+
+    <p class="label"><strong>Terms in this page</strong> (A to Z)</p>
+    <ul class="terms-list" data-auto="terms"></ul>
+    <div class="pager" data-auto="pager"></div>
+  </article>
+
+  <!-- ===== UNCERTAINTY AND COMPLEMENTARITY ===== -->
+  <article class="page" id="uncertainty" data-type="chapter" data-title="Uncertainty and complementarity">
+    <h2>Uncertainty and complementarity</h2>
+    <p class="label">In this page</p>
+    <ul class="toc" data-auto="summary"></ul>
+
+    <h3 id="t-uncertainty" data-summary="some pairs of quantities cannot both be sharp at once">The uncertainty principle</h3>
+    <p>Some pairs of quantities cannot both have sharp values at the same time. This is not a limit of our instruments: no quantum state exists in which both are precisely defined. Bohr called such pairs <a class="term" href="#q-complementarity">complementary</a>. For position and <a class="term" href="#q-momentum">momentum</a>, the <a class="term" href="#q-heisenberg">Heisenberg uncertainty principle</a> states Δx · Δp ≥ ħ/2. Here Δx is the spread in position, Δp the spread in momentum, and <a class="term" href="#q-hbar">ħ</a> the reduced Planck constant. Δ is not the error of one measurement: prepare many identical particles, measure position on some and momentum on others, and Δx and Δp are the widths of the two spreads of results, each a <a class="term" href="#q-stddev">standard deviation</a>.</p>
+    <details class="quote" id="q-complementarity">
+      <summary>Complementarity</summary>
+      <blockquote>
+        <p>Bohr's name for pairs of descriptions that are both real but cannot be pinned down together, such as position and momentum, or wave and particle behaviour. Sharpening one blurs the other.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-momentum">
+      <summary>Momentum</summary>
+      <blockquote>
+        <p>Mass times velocity, written p. It measures how much motion something carries in a given direction.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-heisenberg">
+      <summary>Uncertainty principle</summary>
+      <blockquote>
+        <p>Δx · Δp ≥ ħ/2: the spreads in position and momentum cannot both be small. Similar limits apply to other complementary pairs, such as spin along two different axes.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-hbar">
+      <summary>ħ (reduced Planck constant)</summary>
+      <blockquote>
+        <p>Planck's constant h divided by 2π, about 1.05 × 10⁻³⁴ J·s. Its tiny size is why quantum limits go unnoticed for everyday objects.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-stddev">
+      <summary>Standard deviation</summary>
+      <blockquote>
+        <p>The typical distance of values from their average. It is not the range (maximum minus minimum). To compute it: find the mean, subtract it from each value, square those deviations, average the squares, and take the square root. Example: for 4, 6, 6, 8 the mean is 6, the deviations −2, 0, 0, +2, the squares average to 2, so the standard deviation is √2 ≈ 1.4 (the range would be 4). Physics prefers it because the range depends only on the two extreme values, and quantum spreads usually have tails with no hard edge.</p>
+      </blockquote>
+    </details>
+
+    <h3 id="t-uncertainty-origin" data-summary="wave mathematics combined with p = h/λ">Where the relation comes from</h3>
+    <p>The relation is not an extra law. It combines two facts: a property that every wave has, and the link between a particle's wavelength and its momentum.</p>
+    <p><strong>Fact 1: a wave can be sharp in wavelength or in position, not both.</strong> Wavelength is the distance over which a wave repeats. Only a wave that repeats over and over has one exact wavelength, and such a wave looks the same everywhere along its length (top line in the figure). For a particle, that means it could be found anywhere: its position is completely unsharp.</p>
+    <p>To make a wave that sits in one region, you add waves of different wavelengths. Two waves with slightly different wavelengths drift in and out of step: where crests line up they add, and where crest meets trough they cancel, as in <a class="ref" href="#q-interference">interference</a> (middle line). Musicians hear this as beats when two strings are slightly out of tune. Add many waves spread over a range of wavelengths and they line up at one place only and cancel everywhere else, leaving a single short pulse (bottom line). The wider the range of wavelengths, the faster they fall out of step away from that place, and the shorter the pulse.</p>
+    <svg viewBox="0 -4 600 290" width="100%" role="img" aria-label="Adding waves of different wavelengths: one wavelength is endless, two give beats, many give a single pulse" style="display:block;max-width:600px;margin:16px 0;color:var(--accent);font-family:inherit"><text x="0" y="10" font-size="20" style="fill:var(--fg)">One wavelength: repeats forever, no location</text><path d="M0,40 L4,30 L8,22 L11,18 L15,19 L19,24 L22,33 L26,43 L30,53 L34,60 L38,62 L41,60 L45,53 L49,43 L52,33 L56,24 L60,19 L64,18 L68,22 L71,30 L75,40 L79,50 L82,58 L86,62 L90,61 L94,56 L98,47 L101,37 L105,27 L109,20 L112,18 L116,20 L120,27 L124,37 L128,47 L131,56 L135,61 L139,62 L142,58 L146,50 L150,40 L154,30 L158,22 L161,18 L165,19 L169,24 L172,33 L176,43 L180,53 L184,60 L188,62 L191,60 L195,53 L199,43 L202,33 L206,24 L210,19 L214,18 L218,22 L221,30 L225,40 L229,50 L232,58 L236,62 L240,61 L244,56 L248,47 L251,37 L255,27 L259,20 L262,18 L266,20 L270,27 L274,37 L278,47 L281,56 L285,61 L289,62 L292,58 L296,50 L300,40 L304,30 L308,22 L311,18 L315,19 L319,24 L322,33 L326,43 L330,53 L334,60 L338,62 L341,60 L345,53 L349,43 L352,33 L356,24 L360,19 L364,18 L368,22 L371,30 L375,40 L379,50 L382,58 L386,62 L390,61 L394,56 L398,47 L401,37 L405,27 L409,20 L412,18 L416,20 L420,27 L424,37 L428,47 L431,56 L435,61 L439,62 L442,58 L446,50 L450,40 L454,30 L458,22 L461,18 L465,19 L469,24 L472,33 L476,43 L480,53 L484,60 L488,62 L491,60 L495,53 L499,43 L502,33 L506,24 L510,19 L514,18 L518,22 L521,30 L525,40 L529,50 L532,58 L536,62 L540,61 L544,56 L548,47 L551,37 L555,27 L559,20 L562,18 L566,20 L570,27 L574,37 L578,47 L581,56 L585,61 L589,62 L592,58 L596,50 L600,40" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="0" y="105" font-size="20" style="fill:var(--fg)">Two close wavelengths: beats</text><path d="M0,135 L4,124 L8,117 L11,113 L15,115 L19,122 L22,132 L26,142 L30,151 L34,156 L38,155 L41,150 L45,141 L49,131 L52,122 L56,116 L60,115 L64,119 L68,127 L71,136 L75,145 L79,151 L82,153 L86,150 L90,144 L94,136 L98,128 L101,122 L105,120 L109,121 L112,125 L116,132 L120,139 L124,144 L128,147 L131,147 L135,144 L139,139 L142,134 L146,129 L150,127 L154,126 L158,128 L161,131 L165,135 L169,138 L172,140 L176,140 L180,139 L184,137 L188,136 L191,134 L195,133 L199,133 L202,134 L206,135 L210,135 L214,135 L218,134 L221,133 L225,132 L229,132 L232,133 L236,135 L240,138 L244,140 L248,141 L251,141 L255,139 L259,136 L262,132 L266,128 L270,125 L274,125 L278,128 L281,132 L285,138 L289,144 L292,147 L296,148 L300,146 L304,140 L308,133 L311,126 L315,121 L319,119 L322,121 L326,126 L330,135 L334,143 L338,150 L341,153 L345,152 L349,147 L352,138 L356,129 L360,120 L364,115 L368,115 L371,120 L375,129 L379,139 L382,148 L386,155 L390,156 L394,153 L398,145 L401,134 L405,124 L409,116 L412,113 L416,115 L420,123 L424,133 L428,143 L431,152 L435,156 L439,156 L442,150 L446,140 L450,130 L454,121 L458,115 L461,115 L465,119 L469,127 L472,137 L476,146 L480,152 L484,154 L488,151 L491,145 L495,136 L499,127 L502,121 L506,118 L510,119 L514,125 L518,132 L521,140 L525,146 L529,149 L532,149 L536,145 L540,139 L544,133 L548,127 L551,124 L555,124 L559,126 L562,130 L566,135 L570,139 L574,142 L578,143 L581,141 L585,139 L589,136 L592,133 L596,131 L600,131" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="0" y="200" font-size="20" style="fill:var(--fg)">Many wavelengths: a single pulse</text><path d="M0,230 L165,230 L169,231 L172,231 L176,231 L180,231 L184,231 L188,230 L191,229 L195,228 L199,227 L202,227 L206,227 L210,229 L214,231 L218,234 L221,236 L225,238 L229,238 L232,236 L236,232 L240,227 L244,221 L248,217 L251,216 L255,218 L259,223 L262,230 L266,238 L270,245 L274,249 L278,249 L281,245 L285,237 L289,227 L292,217 L296,210 L300,208 L304,210 L308,217 L311,227 L315,237 L319,245 L322,249 L326,249 L330,245 L334,238 L338,230 L341,223 L345,218 L349,216 L352,217 L356,221 L360,227 L364,232 L368,236 L371,238 L375,238 L379,236 L382,234 L386,231 L390,229 L394,227 L398,227 L401,227 L405,228 L409,229 L412,230 L416,231 L420,231 L424,231 L428,231 L431,231 L435,230 L600,230" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <p>Sound shows the same trade-off, in time rather than in space. Pitch is set by how often the sound wave repeats. A long, sustained note repeats many times and has a sharp pitch. A hand clap lasts a few thousandths of a second; it is a short pulse, so it is made of many frequencies at once and has no clear pitch.</p>
+    <p>In symbols, Δx · Δk ≥ ½. Here Δx is the length of the pulse and Δk the range of <a class="term" href="#q-wavenumber">wavenumbers</a> needed to build it, where k = 2π/λ and λ is the wavelength.</p>
+    <details class="quote" id="q-wavenumber">
+      <summary>Wavenumber</summary>
+      <blockquote>
+        <p>k = 2π/λ: how many radians of wave fit into one metre. A shorter wavelength means a larger wavenumber.</p>
+      </blockquote>
+    </details>
+    <p><strong>Fact 2: wavelength is momentum.</strong> The <a class="term" href="#q-debroglie">de Broglie relation</a> p = h/λ = ħk links the two, so a range of wavenumbers is a range of momenta: Δp = ħ Δk. Multiplying Fact 1 by ħ gives Δx · Δp ≥ ħ/2. A particle squeezed into a short pulse is therefore built from many momenta at once.</p>
+    <details class="quote" id="q-debroglie">
+      <summary>de Broglie relation</summary>
+      <blockquote>
+        <p>p = h/λ: a particle's momentum fixes its wavelength. Larger momentum means a shorter wavelength.</p>
+      </blockquote>
+    </details>
+    <p>It is a product because it describes a trade-off: either spread can be made tiny, but only by making the other large. It is "≥" because ħ/2 is a floor; most states sit well above it, and only a bell-shaped (Gaussian) pulse reaches it exactly. So the principle is what happens when matter behaves as a wave: being sharp in position and sharp in wavelength are mutually exclusive.</p>
+
+    <h3 id="t-slit" data-summary="a narrower slit gives a wider beam">Single-slit diffraction</h3>
+    <p>Send electrons through a slit and the slit width sets Δx. Make the slit narrower and the beam on the screen spreads wider, through <a class="term" href="#q-diffraction">diffraction</a>: the sideways momentum has become less certain. Squeeze one spread and the other grows.</p>
+    <svg class="fig" viewBox="0 0 600 300" role="img" aria-label="A wide slit gives a narrow spot on the screen; a narrow slit gives a wide spread"><defs><marker id="ar-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="0" y="18">Wide slit (large Δx): beam stays narrow (small Δp)</text><line class="a" x1="0" y1="70" x2="55" y2="70" marker-end="url(#ar-d)"/><line class="a" x1="0" y1="85" x2="55" y2="85" marker-end="url(#ar-d)"/><line class="a" x1="0" y1="100" x2="55" y2="100" marker-end="url(#ar-d)"/><path class="l" style="stroke-width:4" d="M60,35 V65 M60,105 V135"/><polygon class="af" opacity=".18" points="60,65 60,105 330,99 330,71"/><line class="a" x1="330" y1="71" x2="330" y2="99" style="stroke-width:5"/><text x="345" y="90" class="s">narrow spot on screen</text><text x="0" y="168">Narrow slit (small Δx): beam spreads (large Δp)</text><line class="a" x1="0" y1="220" x2="55" y2="220" marker-end="url(#ar-d)"/><line class="a" x1="0" y1="235" x2="55" y2="235" marker-end="url(#ar-d)"/><line class="a" x1="0" y1="250" x2="55" y2="250" marker-end="url(#ar-d)"/><path class="l" style="stroke-width:4" d="M60,185 V230 M60,240 V285"/><polygon class="af" opacity=".18" points="60,230 60,240 330,280 330,190"/><line class="a" x1="330" y1="190" x2="330" y2="280" style="stroke-width:5"/><text x="345" y="240" class="s">wide spread on screen</text></svg>
+    <details class="quote" id="q-diffraction">
+      <summary>Diffraction</summary>
+      <blockquote>
+        <p>The spreading of a wave after it passes through an opening or around an edge. The narrower the opening compared with the wavelength, the wider the spread.</p>
+      </blockquote>
+    </details>
+
+    <h3 id="t-spin-axes" data-summary="only one spin axis can be sharp at a time">Spin along different axes</h3>
+    <p><a class="ref" href="#q-spin">Spin</a> components along different axes are complementary. Run <a class="ref" href="#q-sg">Stern–Gerlach</a> magnets in sequence: measure along z and keep only "up"; then measure along x and get 50/50 left/right; then measure along z again and get 50/50 up/down. Measuring along x erased the definite z value. Only one spin component can be sharp at a time, so spin is not a little arrow pointing in a definite 3D direction.</p>
+    <svg class="fig" viewBox="0 0 600 200" role="img" aria-label="Three Stern-Gerlach magnets in sequence: z, then x, then z again; the last gives 50/50 up and down"><defs><marker id="ar-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect class="box" x="0" y="70" width="100" height="60"/><text x="50" y="106" text-anchor="middle">Measure z</text><rect class="box" x="170" y="70" width="100" height="60"/><text x="220" y="106" text-anchor="middle">Measure x</text><rect class="box" x="340" y="70" width="100" height="60"/><text x="390" y="106" text-anchor="middle">Measure z</text><line class="a" x1="100" y1="100" x2="168" y2="100" marker-end="url(#ar-s)"/><text x="135" y="90" text-anchor="middle" class="s">keep up</text><line class="a" x1="270" y1="100" x2="338" y2="100" marker-end="url(#ar-s)"/><text x="305" y="90" text-anchor="middle" class="s">keep right</text><line class="a" x1="440" y1="100" x2="505" y2="72" marker-end="url(#ar-s)"/><line class="a" x1="440" y1="100" x2="505" y2="128" marker-end="url(#ar-s)"/><text x="512" y="77" class="s">50% up</text><text x="512" y="133" class="s">50% down</text><text x="300" y="172" text-anchor="middle" class="s m">Measuring x erased the definite z value</text></svg>
+
+    <h3 id="t-uncertainty-implications" data-summary="no trajectories, stable atoms, zero-point energy, order matters">Implications</h3>
+    <ul>
+      <li><strong>No trajectories.</strong> A path needs exact position and velocity at every moment, so a particle has no precise path.</li>
+      <li><strong>Atoms are stable.</strong> An electron falling into the nucleus would be confined (small Δx), forcing a large Δp and high kinetic energy. Orbital size is the balance between electric attraction and this confinement cost.</li>
+      <li><strong>Zero-point energy.</strong> Nothing can be perfectly at rest in a definite place, so some <a class="term" href="#q-zeropoint">zero-point energy</a> remains even at absolute zero.</li>
+      <li><strong>Order matters.</strong> Measuring A then B gives different results from B then A; in the maths such quantities <a class="term" href="#q-commute">do not commute</a>.</li>
+      <li><strong>Interpretation debates.</strong> Is the quantity undefined, or only unknown to us? This drives EPR and Bell's inequality, in Gribbin's later chapters.</li>
+    </ul>
+    <details class="quote" id="q-zeropoint">
+      <summary>Zero-point energy</summary>
+      <blockquote>
+        <p>The lowest energy a confined quantum system can have. It is never zero, because zero motion at a definite place would break the uncertainty principle.</p>
+      </blockquote>
+    </details>
+    <details class="quote" id="q-commute">
+      <summary>Non-commuting quantities</summary>
+      <blockquote>
+        <p>Two quantities whose measurement order changes the outcome. Position and momentum, and spin along different axes, are examples. Non-commuting pairs are exactly the ones that obey an uncertainty relation.</p>
+      </blockquote>
+    </details>
+    <p>A caution about the book: Gribbin often uses <a class="term" href="#q-microscope">Heisenberg's microscope</a>. It is a useful picture, but the modern view is stronger: the sharp values do not exist together in the first place.</p>
+    <details class="quote" id="q-microscope">
+      <summary>Heisenberg's microscope</summary>
+      <blockquote>
+        <p>A thought experiment: to see an electron you bounce a photon off it, and the photon's kick disturbs its momentum. It suggests the electron has exact values that we disturb, which is not the modern understanding.</p>
+      </blockquote>
+    </details>
+
+    <p class="label"><strong>Terms in this page</strong> (A to Z)</p>
+    <ul class="terms-list" data-auto="terms"></ul>
+    <div class="pager" data-auto="pager"></div>
+  </article>
+
+  <!-- ADD NEW CHAPTER PAGES ABOVE THIS LINE -->
+
+  <!-- ===== READING QUEUE ===== -->
+  <article class="page" id="reading-queue" data-type="extra" data-title="Reading queue" data-blurb="what comes next">
+    <h2>Reading queue</h2>
+    <ul>
+      <li><strong>Next in the current book:</strong> the remaining chapters of Gribbin's <em>In Search of Schrödinger's Cat</em>, which cover the debates over how to interpret quantum theory.</li>
+      <li><strong>Companion for the interpretation debates:</strong> Adam Becker, <em>What Is Real?</em> (2018).</li>
+      <li><strong>Next book:</strong> Matt Strassler, <em>Waves in an Impossible Sea</em> (2024), which matches the fields-and-particles material above.</li>
+      <li><strong>For later:</strong> David Tong, <em>Everything Is Fields</em> (expected 2027).</li>
+    </ul>
+    <!-- ADD NEW READING QUEUE ITEMS ABOVE THIS LINE -->
+    <div class="pager" data-auto="pager"></div>
+  </article>
+
+  <!-- ===== APPENDIX: TERMS AND CONCEPTS (links only) ===== -->
+  <article class="page" id="appendix" data-type="appendix" data-title="Appendix: terms and concepts">
+    <h2>Appendix: terms and concepts</h2>
+    <p>Links only. Each one opens the explanation on the page where the term was introduced.</p>
+    <ul class="terms-list" data-auto="terms-all"></ul>
+  </article>
+
+  <!-- ===== HOW TO EDIT ===== -->
+  <article class="page" id="how-to-edit" data-type="meta" data-title="How to edit">
+    <h2>How to edit this document (for Claude sessions)</h2>
+    <div class="note">
+      The source is <code>index.html</code> in the GitHub repo <code>mateuspiresl/quantum-docs</code> (branch <code>main</code>); edit it there and push, and GitHub Pages publishes it. The document is one HTML file that shows one page at a time. Edit only the <code>&lt;article&gt;</code> of the page being discussed.
+    </div>
+    <ul>
+      <li><strong>Pages.</strong> Each page is <code>&lt;article class="page" id="name" data-type="chapter" data-title="Title"&gt;</code>, normally one per book chapter or theme. It holds, in order: an <code>&lt;h2&gt;</code> with the title, the "In this page" list (<code>&lt;ul class="toc" data-auto="summary"&gt;</code>), the topics, the "Terms in this page" list (<code>&lt;ul class="terms-list" data-auto="terms"&gt;</code>) and the pager (<code>&lt;div class="pager" data-auto="pager"&gt;</code>). Copy an existing chapter page as the template. A new page goes above the <code>ADD NEW CHAPTER PAGES ABOVE THIS LINE</code> comment, so Reading queue stays last. Page ids are plain lowercase words with hyphens, never <code>sidebar</code>, <code>settings</code>, <code>customize</code>, <code>upgrade</code>, <code>downloads</code> or anything starting with <code>comment-</code>.</li>
+      <li><strong>Topics.</strong> Add each new topic as <code>&lt;h3 id="t-..." data-summary="..."&gt;</code> plus a paragraph, at the end of the right page, before the "Terms in this page" label. <code>data-summary</code> is the one-line gloss (no final period); it feeds both the page's own list and the Summary on Overview.</li>
+      <li><strong>Generated automatically, never edit by hand:</strong> the sidebar, the Summary on Overview, each "In this page" list, each "Terms in this page" list, the Appendix (a plain A to Z list of links to every term, nothing defined there), the pager and the Back to text buttons.</li>
+      <li><strong>Terms.</strong> Every term or concept is defined only on the page where it is first introduced, never in the Appendix. The first time a term or concept appears, write it as <code>&lt;a class="term" href="#q-name"&gt;</code> in the paragraph. Directly below that paragraph, add <code>&lt;details class="quote" id="q-name"&gt;</code> with a <code>&lt;summary&gt;</code> (the term) and a <code>&lt;blockquote&gt;</code> holding the explanation. With several terms in one paragraph, place their quotes below it in the order the terms appear.</li>
+      <li>A term used inside an explanation follows the same rule: link it, and place its quote below that paragraph, inside the same blockquote.</li>
+      <li><strong>No duplicates.</strong> Never define a term twice, even across pages. Before adding one, search the whole file for its <code>id="q-..."</code>. If it exists, mention it with <code>&lt;a class="ref" href="#q-name"&gt;</code>. Links work across pages: they switch page, scroll to the quote and add a history entry, so the Back arrow returns to the reading position.</li>
+      <li><strong>Reading position.</strong> The script saves the last page and the section (<code>h3</code> with an id) being read, and reopens there when the document is launched without a link to a specific topic. Give every topic an <code>id</code> so it can anchor the position.</li>
+      <li><strong>Offline and hosting.</strong> Published at <code>https://mateuspiresl.github.io/quantum-docs/</code> and works offline through <code>sw.js</code>. With every content change, bump <code>CACHE</code> in <code>sw.js</code> (rc-v1 → rc-v2 …) in the same commit, so installed copies refresh.</li>
+      <li><strong>Diagrams.</strong> Use inline <code>&lt;svg class="fig" viewBox="0 0 600 H"&gt;</code> placed right after the paragraph it explains. Shared styles: lines <code>class="a"</code> (accent), <code>"l"</code> (muted), filled shapes <code>"af"</code>, boxes <code>"box"</code>, text <code>class="s"</code> (smaller) and <code>"m"</code> (muted). Give each arrowhead marker a unique id, since pages share one document.</li>
+      <li><strong>Comments.</strong> Mateus leaves notes with Hypothesis (loaded in <code>&lt;head&gt;</code>; keep the canonical link and the <code>scrolltorange</code> handler in the script). To process them, read public notes from <code>https://api.hypothes.is/api/search?uri=https://mateuspiresl.github.io/quantum-docs/&amp;limit=200</code> (private ones need his API token). Each note has the quoted text (<code>target[].selector</code>, type <code>TextQuoteSelector</code>) and his comment (<code>text</code>). Answer them, fold the results into the document as usual, and list which notes were handled so he can resolve or delete them.</li>
+      <li>Keep wording concise and simple but professional. Do not remove entries unless the user asks. Leave the script at the bottom alone unless the user asks to change navigation.</li>
+    </ul>
+  </article>
+
+  </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function link(id, text, cls) { var a = el('a', cls, text); a.href = '#' + id; return a; }
+
+  var pages = $$('article.page'), byId = {};
+  pages.forEach(function (p) { byId[p.id] = p; });
+  var HOME = 'home';
+  function title(id) { return byId[id].getAttribute('data-title'); }
+  function type(p) { return p.getAttribute('data-type'); }
+
+  /* ---------- generated content ---------- */
+  function termsInto(list, scope) {
+    $$('details.quote', scope).map(function (d) {
+      return { id: d.id, text: d.querySelector('summary').textContent.trim() };
+    }).sort(function (a, b) { return a.text.localeCompare(b.text); }).forEach(function (it) {
+      var li = el('li'); li.appendChild(link(it.id, it.text)); list.appendChild(li);
+    });
+  }
+  function topicsInto(ul, page) {
+    $$('h3[data-summary]', page).forEach(function (h) {
+      var li = el('li');
+      li.appendChild(link(h.id, h.textContent));
+      li.appendChild(document.createTextNode(': ' + h.getAttribute('data-summary') + '.'));
+      ul.appendChild(li);
+    });
+  }
+
+  pages.forEach(function (p) {
+    $$('[data-auto="summary"]', p).forEach(function (ul) { topicsInto(ul, p); });
+    $$('[data-auto="terms"]', p).forEach(function (ul) { termsInto(ul, p); });
+  });
+  $$('[data-auto="terms-all"]').forEach(function (ul) { termsInto(ul, document); });
+
+  $$('[data-auto="chapters"]').forEach(function (box) {
+    pages.filter(function (p) { return type(p) === 'chapter' || type(p) === 'extra'; }).forEach(function (p) {
+      var h = el('h3', 'home-ch'); h.appendChild(link(p.id, title(p.id))); box.appendChild(h);
+      if (type(p) === 'chapter') {
+        var ul = el('ul', 'toc'); topicsInto(ul, p); box.appendChild(ul);
+      } else if (p.getAttribute('data-blurb')) {
+        var t = p.getAttribute('data-blurb'); box.appendChild(el('p', null, t.charAt(0).toUpperCase() + t.slice(1) + '.'));
+      }
+    });
+  });
+
+  var seq = pages.filter(function (p) { return type(p) !== 'meta' && type(p) !== 'appendix'; });
+  $$('[data-auto="pager"]').forEach(function (box) {
+    var i = seq.indexOf(box.closest('article.page'));
+    function pg(p, dir) {
+      var a = el('a', 'pg-' + dir); a.href = '#' + p.id;
+      a.appendChild(el('span', 'pg-label', dir === 'prev' ? '← Previous' : 'Next →'));
+      a.appendChild(el('span', 'pg-title', title(p.id)));
+      return a;
+    }
+    if (i > 0) box.appendChild(pg(seq[i - 1], 'prev')); else box.appendChild(el('span', 'spacer'));
+    if (i >= 0 && i < seq.length - 1) box.appendChild(pg(seq[i + 1], 'next')); else box.appendChild(el('span', 'spacer'));
+  });
+
+  /* ---------- sidebar ---------- */
+  var nav = $('#nav');
+  [{ label: null, types: ['home'] }, { label: 'Chapters', types: ['chapter'] }, { label: null, types: ['extra'] }, { label: 'Appendix', types: ['appendix'] }, { label: 'Document', types: ['meta'] }].forEach(function (g) {
+    var list = pages.filter(function (p) { return g.types.indexOf(type(p)) >= 0; });
+    if (!list.length) return;
+    if (g.label) nav.appendChild(el('div', 'nav-label', g.label));
+    var ul = el('ul');
+    list.forEach(function (p) {
+      var li = el('li'); li.setAttribute('data-page', p.id);
+      li.appendChild(link(p.id, title(p.id), 'nav-page'));
+      var subs = $$('h3[id]', p);
+      if (subs.length) {
+        var sub = el('ul', 'sub');
+        subs.forEach(function (h) { var s = el('li'); s.appendChild(link(h.id, h.textContent)); sub.appendChild(s); });
+        li.appendChild(sub);
+      }
+      ul.appendChild(li);
+    });
+    nav.appendChild(ul);
+  });
+
+  var body = document.body, toggle = $('#nav-toggle'), btnBack = $('#nav-back'), btnFwd = $('#nav-fwd');
+  var mq = '(max-width: 820px)';
+  function isNarrow() { return window.matchMedia(mq).matches; }
+  function setNav(open, remember) {
+    body.classList.toggle('nav-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (remember && !isNarrow()) { try { localStorage.setItem('rc-nav', open ? '1' : '0'); } catch (e) {} }
+  }
+  function defaultNav() {
+    if (isNarrow()) return false;
+    var s = null; try { s = localStorage.getItem('rc-nav'); } catch (e) {}
+    return s !== '0';
+  }
+  var narrowNow = isNarrow();
+  setNav(defaultNav(), false);
+  window.addEventListener('resize', function () {
+    var n = isNarrow();
+    if (n !== narrowNow) { narrowNow = n; setNav(defaultNav(), false); }
+  });
+  toggle.addEventListener('click', function () { setNav(!body.classList.contains('nav-open'), true); });
+  $('#backdrop').addEventListener('click', function () { setNav(false, false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isNarrow()) setNav(false, false); });
+
+  /* ---------- pages and history ---------- */
+  var cur = null, stack = [], idx = -1;
+
+  function show(id) {
+    pages.forEach(function (p) { p.classList.toggle('active', p.id === id); });
+    cur = id;
+    $('#page-title').textContent = title(id);
+    $$('#nav li[data-page]').forEach(function (li) { li.classList.toggle('active', li.getAttribute('data-page') === id); });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    schedSave();
+  }
+  function reveal(t, smooth) {
+    for (var n = t; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
+    var quote = t.matches('details.quote');
+    t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: quote ? 'center' : 'start' });
+    var f = quote ? (t.querySelector('blockquote') || t) : t;
+    f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
+  }
+  function sync() {
+    btnBack.disabled = idx <= 0;
+    btnFwd.disabled = idx >= stack.length - 1;
+    btnBack.title = idx > 0 ? 'Back to ' + title(stack[idx - 1].page) : 'Back';
+    btnFwd.title = idx < stack.length - 1 ? 'Forward to ' + title(stack[idx + 1].page) : 'Forward';
+    $$('.back').forEach(function (b) { b.disabled = idx <= 0; });
+  }
+  function navigate(id) {
+    var t = document.getElementById(id);
+    var pg = t && t.closest('article.page');
+    if (!pg) return;
+    if (t === pg && cur === pg.id) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    var samePage = cur === pg.id;
+    stack[idx].y = window.scrollY;
+    stack = stack.slice(0, idx + 1);
+    stack.push({ page: pg.id, y: 0 });
+    idx++;
+    show(pg.id);
+    if (t === pg) window.scrollTo({ top: 0, behavior: 'auto' });
+    else reveal(t, samePage);
+    sync();
+  }
+  function step(d) {
+    var n = idx + d;
+    if (n < 0 || n >= stack.length) return;
+    stack[idx].y = window.scrollY;
+    var prev = cur;
+    idx = n;
+    var e = stack[idx];
+    show(e.page);
+    window.scrollTo({ top: e.y, behavior: prev === e.page ? 'smooth' : 'auto' });
+    sync();
+  }
+  btnBack.addEventListener('click', function () { step(-1); });
+  btnFwd.addEventListener('click', function () { step(1); });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (!id || !document.getElementById(id)) return;
+    e.preventDefault();
+    navigate(id);
+    // Page items with sections keep the drawer open (the sections expand); section items
+    // and page items without sections close it.
+    if (isNarrow() && a.closest('#nav')) {
+      var li = a.closest('li');
+      var hasSections = a.classList.contains('nav-page') && li && li.querySelector('ul.sub');
+      if (!hasSections) setNav(false, false);
+    }
+  });
+
+  // Back button at the end of every quote returns to where the link was clicked.
+  $$('details.quote > blockquote').forEach(function (bq) {
+    var b = el('button', 'back', '↩ Back to text'); b.type = 'button';
+    b.addEventListener('click', function () { step(-1); });
+    bq.appendChild(b);
+  });
+
+  window.addEventListener('hashchange', function () {
+    var id = location.hash.slice(1);
+    if (id && id !== cur && document.getElementById(id)) navigate(id);
+  });
+
+  /* ---------- remember the last reading position ---------- */
+  var POS_KEY = 'rc-pos', LINE = 64, saveTimer = null;
+  function readPos() {
+    try { var v = JSON.parse(localStorage.getItem(POS_KEY)); return v && byId[v.page] ? v : null; } catch (e) { return null; }
+  }
+  function savePos() {
+    if (!cur) return;
+    var pos = { page: cur }, best = null, hs = $$('h3[id]', byId[cur]);
+    for (var i = 0; i < hs.length; i++) {
+      if (hs[i].getBoundingClientRect().top <= LINE + 2) best = hs[i]; else break;
+    }
+    if (best) { pos.a = best.id; pos.d = Math.max(0, Math.round(LINE - best.getBoundingClientRect().top)); }
+    else pos.y = Math.round(window.scrollY);
+    try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch (e) {}
+  }
+  function schedSave() { clearTimeout(saveTimer); saveTimer = setTimeout(savePos, 250); }
+  window.addEventListener('scroll', schedSave, { passive: true });
+  window.addEventListener('pagehide', savePos);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') savePos(); });
+
+  // Start page: a topic or term in the hash wins; otherwise resume the saved position; otherwise Overview.
+  var start = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+  var startPage = start ? start.closest('article.page') : null;
+  var saved = readPos(), resume = null;
+  if (saved && (!start || (start === startPage && startPage.id === saved.page))) {
+    resume = saved; startPage = byId[saved.page]; start = null;
+  }
+  stack = [{ page: startPage ? startPage.id : HOME, y: 0 }];
+  idx = 0;
+  show(stack[0].page);
+  if (resume) {
+    var ra = resume.a ? document.getElementById(resume.a) : null;
+    if (ra) { ra.scrollIntoView({ block: 'start' }); if (resume.d > 0) window.scrollBy(0, resume.d); }
+    else if (resume.y) window.scrollTo(0, resume.y);
+  } else if (start && start !== startPage) reveal(start, false);
+  sync();
+
+  /* ---------- comments: Hypothesis ---------- */
+  // Notes can sit on any page, including hidden ones or inside closed term quotes. Before Hypothesis
+  // scrolls to a note (clicked in its sidebar), open the page and quotes that hold it.
+  document.addEventListener('scrolltorange', function (e) {
+    var node = e.range && e.range.startContainer;
+    if (node && node.nodeType !== 1) node = node.parentElement;
+    var pg = node && node.closest('article.page');
+    if (!pg) return;
+    for (var d = node; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    if (pg.id !== cur) navigate(pg.id);
+  });
+
+  /* ---------- offline: service worker ---------- */
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      Promise.reject().catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
