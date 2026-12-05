@@ -1,5 +1,5 @@
 // Bump CACHE after every content change so installed copies refresh.
-const CACHE = 'rc-v6';
+const CACHE = 'rc-v7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 // Fetch past the browser's HTTP cache (GitHub Pages lets it keep files for 10 minutes),
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (e) => {
 
   // The page itself: network first, so an online launch always shows the latest version;
   // the cached copy is the offline fallback.
-  // Only the main page: previews in subfolders (preview/, preview-structure/) are left to the network,
+  // Only the main page: previews in subfolders (such as preview/) are left to the network,
   // so they never replace the cached copy of the document.
   const scope = new URL('./', self.registration.scope).pathname;
   if (e.request.mode === 'navigate' && url.pathname !== scope && url.pathname !== scope + 'index.html') return;
