@@ -133,6 +133,7 @@
   .badge { display:inline-block; min-width:18px; padding:0 5px; margin-left:6px; border-radius:9px; background:var(--accent); color:var(--bg); font-size:.72rem; font-weight:700; line-height:18px; text-align:center; vertical-align:1px; }
   .badge[hidden], .dot[hidden] { display:none; }
   #nav-toggle { position:relative; }
+  a.upd::after { content:''; display:inline-block; width:7px; height:7px; margin-left:6px; border-radius:50%; background:var(--accent); vertical-align:2px; }
   .dot { position:absolute; top:5px; right:5px; width:9px; height:9px; border-radius:50%; background:var(--accent); border:2px solid var(--bg); }
 </style>
 </head>
@@ -396,7 +397,7 @@
       <li><strong>Mentioning a term.</strong> In the text, the first time a term appears on a page, write it as <code>&lt;a class="term" href="#q-name"&gt;</code>; later or passing mentions use <code>&lt;a class="ref" href="#q-name"&gt;</code>. Clicking either opens the term in a dialog over the current page, without navigating. Terms can be linked inside other terms' explanations the same way; the dialog stacks them and its ← button goes back. Never define a term inline in a page.</li>
       <li><strong>Terms with their own section.</strong> When a term also has a dedicated topic (<code>h3 id="t-..."</code>), add <code>data-section="t-..."</code> to its <code>&lt;dt&gt;</code>. The dialog then shows a "Read the full section" link.</li>
       <li><strong>No duplicates.</strong> Never define a term twice. Before adding one, search the whole file for its <code>id="q-..."</code>; if it exists, just link to it. A URL ending in <code>#q-name</code> opens the term's page with the dialog on top; topic links (<code>#t-...</code>) switch page, scroll to the topic and add a history entry, so the Back arrow returns to the reading position.</li>
-      <li><strong>Changelog.</strong> Every conversation that discusses a subject and changes the text adds exactly one entry to the top of the Changelog page, below <code>ADD NEW CHANGELOG ENTRIES BELOW THIS LINE</code>: <code>&lt;li data-n="N"&gt;&lt;time&gt;YYYY-MM-DD&lt;/time&gt;...&lt;/li&gt;</code>, where N is the top entry's number plus one. Keep it to one short sentence, with links to every changed or new topic, term or page (<code>#t-...</code>, <code>#q-...</code>, page id). Never edit or renumber older entries. The badge on the menu button and next to Changelog in the sidebar counts entries with a number higher than the last one seen; opening the Changelog page marks them seen.</li>
+      <li><strong>Changelog.</strong> Every conversation that discusses a subject and changes the text adds exactly one entry to the top of the Changelog page, below <code>ADD NEW CHANGELOG ENTRIES BELOW THIS LINE</code>: <code>&lt;li data-n="N"&gt;&lt;time&gt;YYYY-MM-DD&lt;/time&gt;...&lt;/li&gt;</code>, where N is the top entry's number plus one. Keep it to one short sentence, with links to every changed or new topic, term or page (<code>#t-...</code>, <code>#q-...</code>, page id). Never edit or renumber older entries. The badge on the menu button and next to Changelog in the sidebar counts entries with a number higher than the last one seen; opening the Changelog page marks them seen. Every page and section an entry links to (a term counts for its page) gets a dot in the sidebar and in the Overview's learning path until that page is opened, so link the exact topics that changed.</li>
       <li><strong>Reading position.</strong> The script saves the last page and the section (<code>h3</code> with an id) being read, and reopens there when the document is launched without a link to a specific topic. Give every topic an <code>id</code> so it can anchor the position.</li>
       <li><strong>Offline and hosting.</strong> Published at <code>https://mateuspiresl.github.io/quantum-docs/</code> and works offline through <code>sw.js</code>. With every content change, bump <code>CACHE</code> in <code>sw.js</code> (rc-v7 → rc-v8 …) in the same commit, so installed copies refresh.</li>
       <li><strong>Diagrams.</strong> Use inline <code>&lt;svg class="fig" viewBox="0 0 600 H"&gt;</code> placed right after the paragraph it explains. Shared styles: lines <code>class="a"</code> (accent), <code>"l"</code> (muted), filled shapes <code>"af"</code>, boxes <code>"box"</code>, text <code>class="s"</code> (smaller) and <code>"m"</code> (muted). Give each arrowhead marker a unique id, since pages share one document.</li>
@@ -696,6 +697,37 @@
   }
   logBadges();
 
+  // Pages and sections linked from changelog entries keep a dot (sidebar and Overview) until the page is opened.
+  // rc-log-visited maps a page or section id to the newest entry number that linked it when it was last opened.
+  var VIS_KEY = 'rc-log-visited', visited = {}, logTargets = {};
+  try { visited = JSON.parse(localStorage.getItem(VIS_KEY)) || {}; } catch (e) {}
+  function target(id, n) { logTargets[id] = Math.max(logTargets[id] || 0, n); }
+  logItems.forEach(function (li) {
+    var n = +li.getAttribute('data-n');
+    $$('a[href^="#"]', li).forEach(function (a) {
+      var t = find(a.getAttribute('href').slice(1)); if (!t) return;
+      var pg = isTerm(t.id) ? byId[t.getAttribute('data-page')] : t.closest('article.page');
+      if (!pg || pg.id === 'changelog') return;
+      target(pg.id, n);
+      if (t.tagName === 'H3') target(t.id, n);
+    });
+  });
+  function isNew(id) { return !!logTargets[id] && logTargets[id] > (visited[id] || 0); }
+  function markUpdates() {
+    $$('#nav a, [data-auto="chapters"] a').forEach(function (a) {
+      var on = isNew(a.getAttribute('href').slice(1));
+      a.classList.toggle('upd', on);
+      if (on) a.title = 'Updated, see Changelog'; else a.removeAttribute('title');
+    });
+  }
+  function visit(id) {
+    var changed = false;
+    [id].concat($$('h3[id]', byId[id]).map(function (h) { return h.id; })).forEach(function (k) {
+      if (isNew(k)) { visited[k] = logTargets[k]; changed = true; }
+    });
+    if (changed) try { localStorage.setItem(VIS_KEY, JSON.stringify(visited)); } catch (e) {}
+  }
+
   /* ---------- pages and history ---------- */
   var cur = null, stack = [], idx = -1;
 
@@ -706,6 +738,7 @@
     $$('#nav li[data-page]').forEach(function (li) { li.classList.toggle('active', li.getAttribute('data-page') === id); });
     try { history.replaceState(null, '', '#' + id); } catch (e) {}
     if (id === 'changelog') seeLog();
+    markUpdates(); visit(id); // the open page keeps its dots until the next page change
     schedSave();
   }
   function reveal(t, smooth) {

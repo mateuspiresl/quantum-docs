@@ -1,5 +1,5 @@
 // Bump CACHE after every content change so installed copies refresh.
-const CACHE = 'rc-v8';
+const CACHE = 'rc-v9';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 // Fetch past the browser's HTTP cache (GitHub Pages lets it keep files for 10 minutes),
